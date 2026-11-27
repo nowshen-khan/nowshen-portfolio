@@ -1,6 +1,26 @@
 // Project data
 export const allProjects = [
   {
+    id: 11,
+    title: "Stock Allocation",
+    description:
+      "Developed a Windows desktop application to streamline Excel-based data processing and stock allocation workflows. The application includes Excel import and validation, automated data mapping, allocation plan generation, browser automation, fill and verification processes, error detection, and recovery mechanisms.",
+    technologies: [
+      "JavaScript",
+      "Electron.js",
+      "Tailwind CSS",
+      "Custom CSS",
+      "Playwright",
+      "ExcelJS",
+    ],
+    category: "Desktop Application",
+    image: "/images/stock-allocation.png",
+    githubUrl: "https://github.com/nowshen-khan/stock-allocation",
+    liveUrl:
+      "https://github.com/nowshen-khan/stock-allocation/releases/tag/v1.5.3",
+    status: "live",
+  },
+  {
     id: 10,
     title: "Plantasia",
     description:
