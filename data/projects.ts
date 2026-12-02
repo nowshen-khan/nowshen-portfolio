@@ -3,7 +3,7 @@ import type { ProjectItem, LocalizedData } from "@/types/portfolio";
 export const projects: LocalizedData<ProjectItem> = {
   en: [
     {
-      name: "RISE Stock Allocation",
+      name: "Stock Allocation",
       type: "Desktop Automation",
       description:
         "A Windows desktop application for Excel-based stock allocation planning and ERP workflow automation.",
@@ -33,7 +33,7 @@ export const projects: LocalizedData<ProjectItem> = {
 
   bn: [
     {
-      name: "RISE Stock Allocation",
+      name: "Stock Allocation",
       type: "ডেস্কটপ অটোমেশন",
       description:
         "Excel-ভিত্তিক stock allocation planning ও ERP workflow automation-এর জন্য Windows desktop application।",
