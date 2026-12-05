@@ -1,16 +1,21 @@
+"use client";
+
 interface ContactProps {
   title: string;
   description: string;
   emailLabel: string;
-  emailAddress: string;
 }
 
 export default function Contact({
   title,
   description,
   emailLabel,
-  emailAddress,
 }: ContactProps) {
+  function openEmailClient() {
+    const emailAddress = ["contact", "nowshen.com"].join("@");
+    window.location.assign(`mailto:${emailAddress}`);
+  }
+
   return (
     <section
       id="contact"
@@ -28,17 +33,16 @@ export default function Contact({
         <p className="mt-4 text-sm leading-7 text-[var(--muted)] sm:text-base">
           {description}
         </p>
-
-        <p className="mt-4 text-sm text-[var(--muted)]">{emailAddress}</p>
       </div>
 
-      <a
-        href={`mailto:${emailAddress}`}
+      <button
+        type="button"
+        onClick={openEmailClient}
         className="inline-flex w-fit shrink-0 items-center justify-center gap-2 rounded-lg bg-blue-500 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-blue-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500"
       >
         {emailLabel}
         <span aria-hidden="true">↗</span>
-      </a>
+      </button>
     </section>
   );
 }

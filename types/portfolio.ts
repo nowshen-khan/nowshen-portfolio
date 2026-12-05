@@ -53,7 +53,7 @@ export interface PortfolioContent {
   aboutText: string;
 
   experienceTitle: string;
-  educationTitle: string;
+  // educationTitle: string;
   skillsTitle: string;
   achievementsTitle: string;
   projectsTitle: string;

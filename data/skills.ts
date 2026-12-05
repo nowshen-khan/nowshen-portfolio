@@ -14,14 +14,16 @@ export const skills: LocalizedData<SkillItem> = {
       ],
     },
     {
-      title: "Reporting & Analysis",
+      title: "Data Analysis & Reporting",
       items: [
         "Microsoft Excel",
-        "Pivot Table",
-        "VLOOKUP & XLOOKUP",
         "Google Sheets",
-        "Inventory Reporting",
-        "Data Analysis",
+        "Pivot Tables & Lookup Functions",
+        "Data Cleaning & Analysis",
+        "Data Visualization",
+        "Google Data Studio",
+        "Dashboard Development",
+        "Inventory & KPI Reporting",
       ],
     },
     {
@@ -63,14 +65,16 @@ export const skills: LocalizedData<SkillItem> = {
       ],
     },
     {
-      title: "রিপোর্টিং ও বিশ্লেষণ",
+      title: "ডেটা অ্যানালাইসিস ও রিপোর্টিং",
       items: [
         "Microsoft Excel",
-        "Pivot Table",
-        "VLOOKUP & XLOOKUP",
         "Google Sheets",
-        "Inventory Reporting",
-        "Data Analysis",
+        "Pivot Tables & Lookup Functions",
+        "Data Cleaning & Analysis",
+        "Data Visualization",
+        "Google Data Studio",
+        "Dashboard Development",
+        "Inventory & KPI Reporting",
       ],
     },
     {

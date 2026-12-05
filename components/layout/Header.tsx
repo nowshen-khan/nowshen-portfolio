@@ -20,7 +20,7 @@ const navIds = [
   "skills",
   "projects",
   "profiles",
-  "education",
+  // "education",
   "achievements",
   "contact",
 ];
@@ -36,6 +36,8 @@ export default function Header({
   const [visible, setVisible] = useState(true);
   const [activeSection, setActiveSection] = useState("");
   const headerRef = useRef<HTMLElement>(null);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const mobileNavigationRef = useRef<HTMLDivElement>(null);
 
   // Smart sticky behavior
   useEffect(() => {
@@ -102,15 +104,29 @@ export default function Header({
     return () => document.removeEventListener("mousedown", handleOutsideClick);
   }, []);
 
-  // Close menu with Escape
+  // Move keyboard focus into the mobile menu when it opens.
+  useEffect(() => {
+    if (!menuOpen) return;
+
+    const firstLink =
+      mobileNavigationRef.current?.querySelector<HTMLAnchorElement>(
+        "nav a[href]",
+      );
+    firstLink?.focus();
+  }, [menuOpen]);
+
+  // Escape closes the menu and returns focus to its trigger.
   useEffect(() => {
     function handleEscape(event: KeyboardEvent) {
-      if (event.key === "Escape") setMenuOpen(false);
+      if (event.key !== "Escape" || !menuOpen) return;
+
+      setMenuOpen(false);
+      menuButtonRef.current?.focus();
     }
 
     document.addEventListener("keydown", handleEscape);
     return () => document.removeEventListener("keydown", handleEscape);
-  }, []);
+  }, [menuOpen]);
 
   return (
     <header
@@ -163,6 +179,7 @@ export default function Header({
 
         {/* Mobile Menu Button */}
         <button
+          ref={menuButtonRef}
           type="button"
           className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border)] text-lg text-[var(--text)] transition-colors hover:border-blue-500 hover:text-blue-500 md:hidden"
           onClick={() => setMenuOpen((previous) => !previous)}
@@ -176,8 +193,10 @@ export default function Header({
 
       {/* Refined Mobile Dropdown */}
       <div
+        ref={mobileNavigationRef}
         id="mobile-navigation"
         aria-hidden={!menuOpen}
+        inert={!menuOpen}
         className={`absolute left-0 right-0 top-full z-50 origin-top rounded-b-xl border border-t-0 border-[var(--border)] bg-[var(--surface)] p-3 shadow-xl transition-all duration-200 md:hidden ${
           menuOpen
             ? "visible translate-y-0 scale-y-100 opacity-100"
@@ -192,7 +211,6 @@ export default function Header({
               <a
                 key={navIds[index]}
                 href={`#${navIds[index]}`}
-                tabIndex={menuOpen ? 0 : -1}
                 aria-current={isActive ? "location" : undefined}
                 onClick={() => setMenuOpen(false)}
                 className={`rounded-lg px-3 py-3 text-sm font-medium transition-colors ${

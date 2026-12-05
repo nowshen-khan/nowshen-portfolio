@@ -1,6 +1,6 @@
 import type { Language } from "@/types/portfolio";
 
-export interface CompetitiveProfile {
+export interface CodingProfile {
   id: string;
   name: string;
   username: string;
@@ -10,7 +10,7 @@ export interface CompetitiveProfile {
   status: "active" | "inactive";
 }
 
-export const competitiveProfiles: CompetitiveProfile[] = [
+export const codingProfiles: CodingProfile[] = [
   {
     id: "codeforces",
     name: "Codeforces",

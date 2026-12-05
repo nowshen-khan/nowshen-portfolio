@@ -6,7 +6,7 @@ export const education: LocalizedData<EducationItem> = {
       degree: "BSc in Computer Science & Engineering",
       institution:
         "International University of Business Agriculture and Technology (IUBAT)",
-      year: "",
+      year: "2023",
     },
     {
       degree: "Higher Secondary Certificate (HSC)",
@@ -27,7 +27,7 @@ export const education: LocalizedData<EducationItem> = {
       degree: "বি.এসসি. ইন কম্পিউটার সায়েন্স অ্যান্ড ইঞ্জিনিয়ারিং",
       institution:
         "ইন্টারন্যাশনাল ইউনিভার্সিটি অব বিজনেস এগ্রিকালচার অ্যান্ড টেকনোলজি (IUBAT)",
-      year: "",
+      year: "২০২৩",
     },
     {
       degree: "উচ্চ মাধ্যমিক সার্টিফিকেট (HSC)",
