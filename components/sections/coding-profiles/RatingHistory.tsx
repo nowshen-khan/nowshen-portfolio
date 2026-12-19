@@ -1,9 +1,6 @@
-type RatingHistoryItem = {
-  contestName: string;
-  oldRating: number;
-  newRating: number;
-  ratingUpdateTimeSeconds: number;
-};
+import type { CodeforcesProfile } from "./types";
+
+type RatingHistoryItem = CodeforcesProfile["ratingHistory"][number];
 
 type RatingHistoryProps = {
   history: RatingHistoryItem[];
@@ -24,9 +21,7 @@ export default function RatingHistory({
   ]);
 
   const minRating = ratingValues.length ? Math.min(...ratingValues) : 0;
-
   const maxRating = ratingValues.length ? Math.max(...ratingValues) : 0;
-
   const ratingRange = Math.max(maxRating - minRating, 1);
 
   const chartPoints = history
@@ -44,6 +39,7 @@ export default function RatingHistory({
     <div className="mt-4 border-t border-[var(--border)] pt-4">
       <div className="flex items-center justify-between gap-2">
         <h4 className="text-xs font-semibold text-[var(--text)]">{title}</h4>
+
         <span className="text-[10px] text-[var(--muted)]">
           {history.length} {countLabel}
         </span>

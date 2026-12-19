@@ -1,16 +1,8 @@
-type GitHubProfileData = {
-  username: string;
-  avatarUrl: string;
-  languages: {
-    name: string;
-    repositories: number;
-  }[];
-  contributions: number | null;
-};
+import type { ApiStatus, GitHubProfile } from "./types";
 
 type GitHubOverviewProps = {
-  profile: GitHubProfileData | null;
-  status: "loading" | "success" | "error";
+  profile: GitHubProfile | null;
+  status: ApiStatus;
   stats: {
     label: string;
     value: string | number;
@@ -72,7 +64,7 @@ export default function GitHubOverview({
         </div>
 
         <a
-          href="https://github.com/nowshen-khan"
+          href={profile?.profileUrl ?? "https://github.com/nowshen-khan"}
           target="_blank"
           rel="noopener noreferrer"
           className="inline-flex items-center gap-2 rounded-lg border border-[var(--border)] px-4 py-2 text-sm font-semibold text-[var(--text)] transition-colors hover:border-blue-500 hover:text-blue-500"
