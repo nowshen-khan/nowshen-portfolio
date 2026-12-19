@@ -11,6 +11,9 @@ import BadgeList from "./coding-profiles/BadgeList";
 import DifficultyBreakdown from "./coding-profiles/DifficultyBreakdown";
 import RatingHistory from "./coding-profiles/RatingHistory";
 import GitHubOverview from "./coding-profiles/GitHubOverview";
+import { getCodeforcesStats } from "./coding-profiles/stats/codeforcesStats";
+import { getLeetCodeStats } from "./coding-profiles/stats/leetcodeStats";
+import { getHackerRankStats } from "./coding-profiles/stats/hackerrankStats";
 
 export default function CodingProfiles({ language }: ProfileSectionProps) {
   const {
@@ -86,206 +89,18 @@ export default function CodingProfiles({ language }: ProfileSectionProps) {
             const isHackerRank = profile.id === "hackerrank";
 
             const stats = isCodeforces
-              ? [
-                  {
-                    label: t.currentRating,
-                    value:
-                      codeforcesStatus === "loading"
-                        ? "..."
-                        : codeforcesStatus === "error"
-                          ? t.error
-                          : (codeforces?.rating ?? t.unrated),
-                  },
-                  {
-                    label: t.maxRating,
-                    value:
-                      codeforcesStatus === "loading"
-                        ? "..."
-                        : codeforcesStatus === "error"
-                          ? "—"
-                          : (codeforces?.maxRating ?? "—"),
-                  },
-                  {
-                    label: t.currentRank,
-                    value:
-                      codeforcesStatus === "loading"
-                        ? "..."
-                        : codeforcesStatus === "error"
-                          ? t.error
-                          : (codeforces?.rank ?? t.unrated),
-                  },
-                  {
-                    label: t.bestRank,
-                    value:
-                      codeforcesStatus === "loading"
-                        ? "..."
-                        : codeforcesStatus === "error"
-                          ? "—"
-                          : (codeforces?.maxRank ?? "—"),
-                  },
-                  {
-                    label: t.solvedProblems,
-                    value:
-                      codeforcesStatus === "loading"
-                        ? "..."
-                        : codeforcesStatus === "error"
-                          ? "—"
-                          : (codeforces?.solvedProblems ?? "—"),
-                  },
-                  {
-                    label: t.acceptedSubmissions,
-                    value:
-                      codeforcesStatus === "loading"
-                        ? "..."
-                        : codeforcesStatus === "error"
-                          ? "—"
-                          : (codeforces?.acceptedSubmissions ?? "—"),
-                  },
-                  {
-                    label: t.submissionsChecked,
-                    value:
-                      codeforcesStatus === "loading"
-                        ? "..."
-                        : codeforcesStatus === "error"
-                          ? "—"
-                          : (codeforces?.submissionsChecked ?? "—"),
-                  },
-                  {
-                    label: t.contestsParticipated,
-                    value:
-                      codeforcesStatus === "loading"
-                        ? "..."
-                        : codeforcesStatus === "error"
-                          ? "—"
-                          : (codeforces?.contestsParticipated ?? "—"),
-                  },
-                ]
+              ? getCodeforcesStats(codeforces, codeforcesStatus, t)
               : isLeetCode
-                ? [
-                    {
-                      label: t.solved,
-                      value:
-                        leetcodeStatus === "loading"
-                          ? "..."
-                          : leetcodeStatus === "error"
-                            ? t.error
-                            : (leetcode?.solved.total ?? "—"),
-                    },
-                    {
-                      label: t.contestRating,
-                      value:
-                        leetcodeStatus === "loading"
-                          ? "..."
-                          : leetcodeStatus === "error"
-                            ? "—"
-                            : leetcode?.contest.rating != null
-                              ? Math.round(leetcode.contest.rating)
-                              : "—",
-                    },
-                    {
-                      label: t.globalRanking,
-                      value:
-                        leetcodeStatus === "loading"
-                          ? "..."
-                          : leetcodeStatus === "error"
-                            ? "—"
-                            : leetcode?.globalRanking
-                              ? `#${leetcode.globalRanking.toLocaleString()}`
-                              : "—",
-                    },
-                    {
-                      label: t.contests,
-                      value:
-                        leetcodeStatus === "loading"
-                          ? "..."
-                          : leetcodeStatus === "error"
-                            ? "—"
-                            : (leetcode?.contest.attended ?? "—"),
-                    },
-                    {
-                      label: t.activeDays,
-                      value:
-                        leetcodeStatus === "loading"
-                          ? "..."
-                          : leetcodeStatus === "error"
-                            ? "—"
-                            : (leetcode?.activity.activeDays ?? "—"),
-                    },
-                    {
-                      label: t.streak,
-                      value:
-                        leetcodeStatus === "loading"
-                          ? "..."
-                          : leetcodeStatus === "error"
-                            ? "—"
-                            : (leetcode?.activity.currentStreak ?? "—"),
-                    },
-                    {
-                      label:
-                        language === "bn"
-                          ? "কনটেস্ট গ্লোবাল র‍্যাঙ্ক"
-                          : "Contest Global Rank",
-                      value:
-                        leetcodeStatus === "loading"
-                          ? "..."
-                          : leetcodeStatus === "error"
-                            ? "—"
-                            : leetcode?.contest.globalRanking
-                              ? `#${leetcode.contest.globalRanking.toLocaleString()}`
-                              : "—",
-                    },
-                  ]
+                ? getLeetCodeStats(
+                    leetcode,
+                    leetcodeStatus,
+                    t,
+                    language === "bn"
+                      ? "কনটেস্ট গ্লোবাল র‍্যাঙ্ক"
+                      : "Contest Global Rank",
+                  )
                 : isHackerRank
-                  ? [
-                      {
-                        label: t.solved,
-                        value:
-                          hackerrankStatus === "loading"
-                            ? "..."
-                            : hackerrankStatus === "error"
-                              ? t.error
-                              : (hackerrank?.totalSolved ??
-                                t.solvedUnavailable),
-                      },
-                      {
-                        label: t.practiceScore,
-                        value:
-                          hackerrankStatus === "loading"
-                            ? "..."
-                            : hackerrankStatus === "error"
-                              ? "—"
-                              : (hackerrank?.practiceScore ?? "—"),
-                      },
-                      {
-                        label: t.reputation,
-                        value:
-                          hackerrankStatus === "loading"
-                            ? "..."
-                            : hackerrankStatus === "error"
-                              ? "—"
-                              : (hackerrank?.reputation ?? "—"),
-                      },
-                      {
-                        label: t.bestTrackRank,
-                        value:
-                          hackerrankStatus === "loading"
-                            ? "..."
-                            : hackerrankStatus === "error"
-                              ? "—"
-                              : hackerrank?.bestTrackRank != null
-                                ? `#${hackerrank.bestTrackRank.toLocaleString()}`
-                                : "—",
-                      },
-                      {
-                        label: t.contests,
-                        value:
-                          hackerrankStatus === "loading"
-                            ? "..."
-                            : hackerrankStatus === "error"
-                              ? "—"
-                              : (hackerrank?.contestParticipations ?? "—"),
-                      },
-                    ]
+                  ? getHackerRankStats(hackerrank, hackerrankStatus, t)
                   : [];
 
             return (
