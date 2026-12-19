@@ -38,8 +38,15 @@ function asArray(value: unknown): unknown[] {
     if (Array.isArray(record[key])) return record[key] as unknown[];
     const nested = asRecord(record[key]);
     if (nested) {
-      for (const nestedKey of ["models", "data", "badges", "results", "items"]) {
-        if (Array.isArray(nested[nestedKey])) return nested[nestedKey] as unknown[];
+      for (const nestedKey of [
+        "models",
+        "data",
+        "badges",
+        "results",
+        "items",
+      ]) {
+        if (Array.isArray(nested[nestedKey]))
+          return nested[nestedKey] as unknown[];
       }
     }
   }
@@ -51,7 +58,11 @@ function firstNumber(record: JsonRecord | null, keys: string[]): number | null {
   for (const key of keys) {
     const value = record[key];
     if (typeof value === "number" && Number.isFinite(value)) return value;
-    if (typeof value === "string" && value.trim() && Number.isFinite(Number(value))) {
+    if (
+      typeof value === "string" &&
+      value.trim() &&
+      Number.isFinite(Number(value))
+    ) {
       return Number(value);
     }
   }
@@ -94,36 +105,6 @@ async function fetchOptionalEndpoint(path: string): Promise<unknown | null> {
   }
 }
 
-function getNextCursor(payload: unknown): string | null {
-  const root = asRecord(payload);
-  if (!root) return null;
-  const direct = firstString(root, ["next_cursor", "nextCursor", "cursor"]);
-  if (direct) return direct;
-  const pagination = asRecord(root.pagination) ?? asRecord(root.meta);
-  return firstString(pagination, ["next_cursor", "nextCursor", "cursor"]);
-}
-
-async function fetchRecentChallenges(): Promise<unknown[]> {
-  const all: unknown[] = [];
-  let cursor: string | null = null;
-
-  for (let page = 0; page < 25; page += 1) {
-    const query = new URLSearchParams({ limit: "100", response_version: "v2" });
-    if (cursor) query.set("cursor", cursor);
-    const payload = await fetchOptionalEndpoint(
-      `/hackers/${HACKERRANK_USERNAME}/recent_challenges?${query.toString()}`,
-    );
-    if (!payload) break;
-
-    all.push(...asArray(payload));
-    const nextCursor = getNextCursor(payload);
-    if (!nextCursor || nextCursor === cursor) break;
-    cursor = nextCursor;
-  }
-
-  return all;
-}
-
 function extractProfile(payload: unknown): JsonRecord | null {
   const root = asRecord(payload);
   if (!root) return null;
@@ -132,31 +113,27 @@ function extractProfile(payload: unknown): JsonRecord | null {
   return root;
 }
 
-function extractSolvedCount(challenges: unknown[], badges: HackerRankBadge[]): number | null {
-  const slugs = new Set<string>();
-  for (const item of challenges) {
-    const record = asRecord(item);
-    const slug = firstString(record, ["ch_slug", "slug", "challenge_slug"]);
-    if (slug) slugs.add(slug);
-  }
-  if (slugs.size) return slugs.size;
-
-  const badgeSolved = badges.reduce((total, badge) => total + (badge.solved ?? 0), 0);
-  return badgeSolved > 0 ? badgeSolved : null;
-}
-
 function normalizeBadges(payload: unknown): HackerRankBadge[] {
   return asArray(payload)
     .map((item) => {
       const record = asRecord(item);
       if (!record) return null;
-      const name = firstString(record, ["badge_name", "name", "title", "track_name"]);
+      const name = firstString(record, [
+        "badge_name",
+        "name",
+        "title",
+        "track_name",
+      ]);
       if (!name) return null;
       return {
         name,
         stars: firstNumber(record, ["stars", "star", "star_count"]),
         level: firstString(record, ["level", "badge_level", "medal"]),
-        solved: firstNumber(record, ["solved", "solved_count", "challenges_solved"]),
+        solved: firstNumber(record, [
+          "solved",
+          "solved_count",
+          "challenges_solved",
+        ]),
       };
     })
     .filter((badge): badge is HackerRankBadge => badge !== null)
@@ -170,11 +147,12 @@ export async function getHackerRankProfile(): Promise<HackerRankProfile> {
   const profilePayload = await fetchPublicEndpoint(
     `/contests/master/hackers/${HACKERRANK_USERNAME}/profile`,
   );
-  const [badgesPayload, challenges, scoresPayload, contestsPayload] = await Promise.all([
+  const [badgesPayload, scoresPayload, contestsPayload] = await Promise.all([
     fetchOptionalEndpoint(`/hackers/${HACKERRANK_USERNAME}/badges`),
-    fetchRecentChallenges(),
     fetchOptionalEndpoint(`/hackers/${HACKERRANK_USERNAME}/scores_elo`),
-    fetchOptionalEndpoint(`/hackers/${HACKERRANK_USERNAME}/contest_participation?offset=0&limit=50`),
+    fetchOptionalEndpoint(
+      `/hackers/${HACKERRANK_USERNAME}/contest_participation?offset=0&limit=50`,
+    ),
   ]);
 
   const profile = extractProfile(profilePayload);
@@ -188,21 +166,38 @@ export async function getHackerRankProfile(): Promise<HackerRankProfile> {
     .map((item) => firstNumber(item, ["score", "practice_score", "points"]))
     .filter((value): value is number => value !== null);
   const ranks = scoreRecords
-    .filter((item) => (firstNumber(item, ["score", "practice_score", "points"]) ?? 0) > 0)
+    .filter(
+      (item) =>
+        (firstNumber(item, ["score", "practice_score", "points"]) ?? 0) > 0,
+    )
     .map((item) => firstNumber(item, ["rank", "ranking", "leaderboard_rank"]))
     .filter((value): value is number => value !== null);
 
   const contestRecords = asArray(contestsPayload);
-  const totalSolvedFromProfile = firstNumber(profile, ["totalSolved", "total_solved", "solved"]);
-  const totalSolved = totalSolvedFromProfile ?? extractSolvedCount(challenges, badges);
+  const totalSolvedFromProfile = firstNumber(profile, [
+    "totalSolved",
+    "total_solved",
+    "solved",
+  ]);
+  const totalSolved = totalSolvedFromProfile;
 
   return {
     username: HACKERRANK_USERNAME,
-    reputation: firstNumber(profile, ["reputation", "contribution_points", "contributionPoints"]),
+    reputation: firstNumber(profile, [
+      "reputation",
+      "contribution_points",
+      "contributionPoints",
+    ]),
     totalSolved,
-    practiceScore: scores.length ? scores.reduce((sum, value) => sum + value, 0) : firstNumber(profile, ["practiceScore", "practice_score"]),
-    bestTrackRank: ranks.length ? Math.min(...ranks) : firstNumber(profile, ["ranking", "rank"]),
-    contestParticipations: contestPayloadHasData(contestsPayload) ? contestRecords.length : null,
+    practiceScore: scores.length
+      ? scores.reduce((sum, value) => sum + value, 0)
+      : firstNumber(profile, ["practiceScore", "practice_score"]),
+    bestTrackRank: ranks.length
+      ? Math.min(...ranks)
+      : firstNumber(profile, ["ranking", "rank"]),
+    contestParticipations: contestPayloadHasData(contestsPayload)
+      ? contestRecords.length
+      : null,
     badges,
   };
 }
